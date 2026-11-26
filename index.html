@@ -26,7 +26,7 @@
     @media (min-width: 900px) {
       body { flex-direction: row; height: 100vh; overflow: hidden; padding: 15px; }
       #canvas-container { flex: 1; height: 100%; }
-      .panel { width: 400px; height: 100%; max-height: 100%; }
+      .panel { width: 420px; height: 100%; max-height: 100%; }
     }
 
     /* 모바일 세로모드: 상단 50% 고정, 하단 50% 스크롤 */
@@ -137,6 +137,59 @@
     .orient-btn.active .orient-badge {
       background: #fff;
       color: #6f42c1;
+    }
+
+    /* 1단, 2단, 3단 탭 버튼 (무대 높이 바 위) */
+    .tier-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tier-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 6px;
+      border-radius: 6px;
+      border: 2px solid #ccc;
+      background: #fff;
+      color: #333;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .tier-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      border: 1px solid rgba(0,0,0,0.25);
+      flex-shrink: 0;
+    }
+    .tier-btn[data-tier="1"] .tier-swatch { background: #28a745; }
+    .tier-btn[data-tier="2"] .tier-swatch { background: #ffd600; }
+    .tier-btn[data-tier="3"] .tier-swatch { background: #ffffff; border-color: #666; }
+
+    .tier-btn[data-tier="1"].active {
+      background: #28a745;
+      border-color: #1e7e34;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(40,167,69,0.3);
+    }
+    .tier-btn[data-tier="2"].active {
+      background: #ffd600;
+      border-color: #b78103;
+      color: #111;
+      box-shadow: 0 2px 4px rgba(255,214,0,0.35);
+    }
+    .tier-btn[data-tier="3"].active {
+      background: #343a40;
+      border-color: #1d2124;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(52,58,64,0.3);
     }
 
     /* 무대 높이 게이지 슬라이더 영역 */
@@ -307,22 +360,29 @@
 
     .result { margin-top: 15px; padding-top: 15px; border-top: 2px dashed #eee; }
     .result p { margin: 6px 0; font-size: 13px; }
-    .sub-result { background: #eef5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #cce5ff; }
+    .sub-result { background: #eef5ff; padding: 12px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #cce5ff; }
     
-    /* 부자재 산출 내역 헤더 및 복사 버튼 스타일 */
+    /* 부자재 산출 내역 헤더 및 복사/카톡 공유 버튼 스타일 */
     .sub-result-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
     }
     .sub-result-header h4 { margin: 0; color: #004085; font-size: 14px; }
+    .header-action-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
     .btn-copy-details {
       background: #0056b3;
       color: #fff;
       border: none;
       border-radius: 4px;
-      padding: 4px 9px;
+      padding: 4px 8px;
       font-size: 11px;
       font-weight: bold;
       cursor: pointer;
@@ -332,11 +392,111 @@
     .btn-copy-details:active { transform: scale(0.96); }
     .btn-copy-details.copied { background: #28a745; }
 
-    .warning-text { color: #d9534f; font-weight: bold; font-size: 13px; margin-top: 4px; }
-    .pin-extra-note { color: #d9534f; font-weight: bold; font-size: 13px; margin-left: 4px; }
-    .highlight { color: #d9534f; font-weight: bold; font-size: 15px; background: #fff5f5; border: 1px solid #f5c6cb; border-radius: 6px; padding: 10px; margin-bottom: 12px; }
+    .btn-kakao-share {
+      background: #FEE500;
+      color: #191919;
+      border: 1px solid #e6cf00;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-kakao-share:hover { background: #f5dc00; }
+    .btn-kakao-share:active { transform: scale(0.96); }
+
+    /* 토스트 메시지 박스 (alert/confirm 대체) */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 25, 25, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      text-align: center;
+      max-width: 90vw;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 커스텀 확인 모달 (confirm 대체) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .modal-card p {
+      margin: 0 0 16px 0;
+      font-size: 14px;
+      color: #222;
+      line-height: 1.5;
+      font-weight: bold;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .modal-actions button {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .modal-btn-cancel { background: #e9ecef; color: #333; }
+    .modal-btn-confirm { background: #007bff; color: #fff; }
+
+    .tier-heights-bar {
+      background: #dceaff;
+      color: #003366;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      border: 1px solid #b8d4ff;
+    }
+
+    .warning-text { color: #d9534f; font-weight: bold; font-size: 13px; margin-top: 3px; }
+    .warning-inline { color: #d9534f; font-weight: bold; font-size: 12px; margin-left: 6px; }
+    .highlight { color: #d9534f; font-weight: bold; font-size: 14px; background: #fff5f5; border: 1px solid #f5c6cb; border-radius: 6px; padding: 10px; margin-bottom: 12px; }
     
-    .pin-detail { font-size: 13px; color: #222; font-weight: bold; margin-left: 8px; margin-top: 4px; }
+    .pin-detail { font-size: 13px; color: #222; font-weight: bold; margin-left: 10px; margin-top: 4px; line-height: 1.5; }
     .instructions { font-size: 12px; color: #666; margin-top: 15px; line-height: 1.5; background: #f8f9fa; padding: 10px; border-radius: 4px; }
   </style>
 </head>
@@ -434,9 +594,25 @@
 
   <div class="result">
     <div class="field" style="margin-bottom: 12px;">
+      <!-- 무대 높이 바 위에 1단, 2단, 3단 버튼 배치 -->
+      <div class="tier-btn-grid" id="tierGrid">
+        <button type="button" class="tier-btn active" data-tier="1" onclick="setTierMode(1)" title="단축키: Ctrl+1">
+          <span class="tier-swatch"></span>
+          <span>1단</span>
+        </button>
+        <button type="button" class="tier-btn" data-tier="2" onclick="setTierMode(2)" title="단축키: Ctrl+2">
+          <span class="tier-swatch"></span>
+          <span>2단</span>
+        </button>
+        <button type="button" class="tier-btn" data-tier="3" onclick="setTierMode(3)" title="단축키: Ctrl+3">
+          <span class="tier-swatch"></span>
+          <span>3단</span>
+        </button>
+      </div>
+
       <div class="height-gauge-box">
         <div class="height-header">
-          <span class="title">📏 무대 높이</span>
+          <span class="title" id="heightTitleLabel">📏 1단 무대 높이</span>
           <span class="height-val-badge" id="heightDisplayText">1000 mm</span>
         </div>
         <input type="range" id="heightSlider" class="height-slider" min="1" max="20" step="1" value="10" oninput="onHeightGaugeChange(this.value)">
@@ -450,25 +626,23 @@
       </div>
     </div>
 
-    <div class="highlight">총 필요 상판 수량: <br><span id="boardCount" style="font-size:18px;">0 장</span></div>
+    <div class="highlight">
+      <div>총 필요 상판 수량: <span id="totalBoardHeaderSum" style="font-size:16px;">0 장</span></div>
+      <div id="boardCount" style="font-size:13px; margin-top:5px; color:#333; line-height:1.4;"></div>
+    </div>
 
     <div class="sub-result">
       <div class="sub-result-header">
         <h4>🔨 부자재 산출 내역</h4>
-        <button type="button" class="btn-copy-details" id="btnCopyDetails" onclick="copyMaterialDetails()">📋 내역 복사</button>
+        <div class="header-action-btns">
+          <button type="button" class="btn-copy-details" id="btnCopyDetails" onclick="copyMaterialDetails()">📋 내역 복사</button>
+          <button type="button" class="btn-kakao-share" id="btnKakaoShare" onclick="shareToKakaoTalk()">💬 카톡 공유</button>
+        </div>
       </div>
-      <p>• <b>H프레임</b>: <b id="hFrameText">0 개</b></p>
-      <p>• <b>X바</b>: <b id="xBarText">0 개</b></p>
-      <div id="xBarWarning" class="warning-text"></div>
-      <p>• <b>핀 (총합)</b>: <b id="totalPinText">0 개</b><span id="pinExtraNote" class="pin-extra-note"></span></p>
-      <p class="pin-detail">
-        - 1핀: <span id="pin1Text" style="font-size:14px; color:#0056b3;">0</span>개 | 
-        2핀: <span id="pin2Text" style="font-size:14px; color:#0056b3;">0</span>개<br>
-        - 3핀: <span id="pin3Text" style="font-size:14px; color:#0056b3;">0</span>개 | 
-        4핀: <span id="pin4Text" style="font-size:14px; color:#0056b3;">0</span>개
-      </p>
-      <p>• <b>계단</b>:</p>
-      <div id="stairDetail" class="pin-detail">0 개</div>
+      <div id="tierHeightsSummary" class="tier-heights-bar" style="display:none;"></div>
+      <div id="combinedMaterialsContainer">
+        <p style="color:#666; font-size:12px; margin:4px 0;">배치된 단이 없습니다.</p>
+      </div>
     </div>
 
     <p>전체 바운딩 범위: <b id="boundsText">0 x 0 mm</b></p>
@@ -480,9 +654,22 @@
 
   <div class="instructions">
     <b>💡 조작 안내</b><br>
+    • <b>단 모드 전환</b>: Ctrl+1(1단), Ctrl+2(2단), Ctrl+3(3단)<br>
     • <b>모바일 터치</b>: 한 손가락(영역 지정), 두 손가락(이동 및 줌)<br>
     • <b>PC 조작</b>: 마우스 휠(확대/축소), Space+드래그(이동), T(자동 변경)<br>
     • <b>타일 모드 전환</b>: H(가로), V(세로), S(계단)
+  </div>
+</div>
+
+<!-- 토스트 알림 및 커스텀 확인 모달 -->
+<div id="toastBanner" class="toast-banner"></div>
+<div id="confirmModal" class="modal-backdrop">
+  <div class="modal-card">
+    <p id="confirmModalText"></p>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn-cancel" id="confirmModalCancel">취소</button>
+      <button type="button" class="modal-btn-confirm" id="confirmModalOk">확인</button>
+    </div>
   </div>
 </div>
 
@@ -492,6 +679,8 @@
   const ctx = canvas.getContext('2d');
 
   const MODULE_MM = 910;
+  const HEIGHT_STORAGE_KEY = 'stage_deck_tier_heights_v2';
+
   let stageWidthMm = 40000;
   let stageHeightMm = 25000;
 
@@ -500,7 +689,9 @@
 
   let grid = Array.from({ length: COLS }, () => Array(ROWS).fill(null));
 
-  let selectedHeightVal = 1000;
+  let currentTier = 1;
+  let tierHeights = loadTierHeights();
+
   let orientationMode = 'horizontal'; 
   let scale = 0.25;
   let offsetX = 40;
@@ -511,6 +702,8 @@
   let isRightClick = false;
   let isPanning = false;
   let isSpacePressed = false;
+  let startPanX = 0;
+  let startPanY = 0;
 
   let startGridPos = null;
   let currentDragBox = null;
@@ -522,6 +715,8 @@
   let historyStack = [];
   const MAX_HISTORY = 20;
 
+  let latestCopyText = '[무대 상판 및 부자재 산출 내역]\n• 배치된 단이 없습니다.';
+
   const colorStyles = {
     orange: { fill: 'rgba(255, 153, 0, 0.85)', stroke: '#b35900' },
     blue:   { fill: 'rgba(0, 123, 255, 0.85)', stroke: '#003d80' },
@@ -531,57 +726,87 @@
     stair:  { fill: 'rgba(111, 66, 193, 0.85)', stroke: '#4b287a' }
   };
 
-  function copyMaterialDetails() {
-    const heightText = document.getElementById('heightDisplayText').innerText;
-    const boardText = document.getElementById('boardCount').innerText;
-    const hFrameText = document.getElementById('hFrameText').innerText;
-    const xBarText = document.getElementById('xBarText').innerText;
-    const xBarWarn = document.getElementById('xBarWarning').innerText;
-    const totalPin = document.getElementById('totalPinText').innerText;
-    const pinNote = document.getElementById('pinExtraNote').innerText;
-    const pin1 = document.getElementById('pin1Text').innerText;
-    const pin2 = document.getElementById('pin2Text').innerText;
-    const pin3 = document.getElementById('pin3Text').innerText;
-    const pin4 = document.getElementById('pin4Text').innerText;
-    const stairRaw = document.getElementById('stairDetail').innerText.trim();
+  // 바깥 쪽 테두리 라인 색상: 1단 녹색, 2단 노랑, 3단 흰색
+  const tierOuterBorderColors = {
+    1: '#28a745', // 1단 녹색
+    2: '#ffd600', // 2단 노랑
+    3: '#ffffff'  // 3단 흰색
+  };
 
-    const stairFormatted = stairRaw === '0 개'
-      ? '0 개'
-      : '\n' + stairRaw.split('\n').map(line => '  ' + line.trim()).join('\n');
-
-    const lines = [
-      `[무대 상판 및 부자재 산출 내역]`,
-      `• 무대 높이: ${heightText}`,
-      `• 총 필요 상판 수량: ${boardText}`,
-      ``,
-      `[부자재 산출 내역]`,
-      `• H프레임: ${hFrameText}`,
-      `• X바: ${xBarText}${xBarWarn ? ' (' + xBarWarn + ')' : ''}`,
-      `• 핀 (총합): ${totalPin}${pinNote}`,
-      `  - 1핀: ${pin1}개 | 2핀: ${pin2}개 | 3핀: ${pin3}개 | 4핀: ${pin4}개`,
-      `• 계단: ${stairFormatted}`
-    ];
-
-    const textToCopy = lines.join('\n');
-    const btn = document.getElementById('btnCopyDetails');
-
-    const showCopiedState = () => {
-      btn.innerText = '✅ 복사 완료';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.innerText = '📋 내역 복사';
-        btn.classList.remove('copied');
-      }, 1500);
-    };
-
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(textToCopy).then(showCopiedState).catch(() => fallbackCopy(textToCopy, showCopiedState));
-    } else {
-      fallbackCopy(textToCopy, showCopiedState);
-    }
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById('toastBanner');
+    if (!toast) return;
+    toast.innerText = msg;
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2400);
   }
 
-  function fallbackCopy(text, callback) {
+  function showConfirmModal(message, onConfirm) {
+    const modal = document.getElementById('confirmModal');
+    const textEl = document.getElementById('confirmModalText');
+    const okBtn = document.getElementById('confirmModalOk');
+    const cancelBtn = document.getElementById('confirmModalCancel');
+
+    textEl.innerText = message;
+    modal.classList.add('open');
+
+    const cleanup = () => {
+      modal.classList.remove('open');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+    };
+
+    cancelBtn.onclick = cleanup;
+    okBtn.onclick = () => {
+      cleanup();
+      onConfirm();
+    };
+  }
+
+  function loadTierHeights() {
+    // 페이지 초기 로드 시 항상 1단, 2단, 3단 기본 높이를 1000mm로 설정
+    const defaults = { 1: 1000, 2: 1000, 3: 1000 };
+    try {
+      localStorage.setItem(HEIGHT_STORAGE_KEY, JSON.stringify(defaults));
+    } catch (e) {}
+    return { ...defaults };
+  }
+
+  function normalizeHeight(val, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 100 || n > 2000) return fallback;
+    return Math.round(n / 100) * 100;
+  }
+
+  function saveTierHeights() {
+    try {
+      localStorage.setItem(HEIGHT_STORAGE_KEY, JSON.stringify(tierHeights));
+    } catch (e) {}
+  }
+
+  function syncHeightUIForCurrentTier() {
+    const hVal = tierHeights[currentTier] || 1000;
+    const stepVal = Math.max(1, Math.min(20, Math.round(hVal / 100)));
+    document.getElementById('heightTitleLabel').innerText = `📏 ${currentTier}단 무대 높이`;
+    document.getElementById('heightSlider').value = stepVal;
+    document.getElementById('heightDisplayText').innerText = `${hVal} mm`;
+  }
+
+  function setTierMode(tier) {
+    if (![1, 2, 3].includes(tier)) return;
+    currentTier = tier;
+    document.querySelectorAll('#tierGrid .tier-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.tier) === tier);
+    });
+    syncHeightUIForCurrentTier();
+    render();
+  }
+
+  function copyTextToClipboard(text, onSuccess) {
     const textarea = document.createElement('textarea');
     textarea.value = text;
     textarea.style.position = 'fixed';
@@ -590,11 +815,58 @@
     textarea.select();
     try {
       document.execCommand('copy');
-      callback();
+      if (onSuccess) onSuccess();
     } catch (err) {
-      alert('클립보드 복사에 실패했습니다.');
+      showToast('클립보드 복사에 실패했습니다.');
     }
     document.body.removeChild(textarea);
+  }
+
+  function copyMaterialDetails() {
+    const btn = document.getElementById('btnCopyDetails');
+
+    const showCopiedState = () => {
+      btn.innerText = '✅ 복사 완료';
+      btn.classList.add('copied');
+      showToast('산출 내역이 클립보드에 복사되었습니다.');
+      setTimeout(() => {
+        btn.innerText = '📋 내역 복사';
+        btn.classList.remove('copied');
+      }, 1500);
+    };
+
+    copyTextToClipboard(latestCopyText, showCopiedState);
+  }
+
+  // 카카오톡 공유 버튼 동작
+  async function shareToKakaoTalk() {
+    // 1. 모바일/지원 환경의 Web Share API 사용 (카카오톡 선택 및 바로 전송 가능)
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: '무대 상판 및 부자재 산출 내역',
+          text: latestCopyText
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return; // 사용자가 공유창 닫은 경우
+        }
+      }
+    }
+
+    // 2. Web Share 미지원 환경(PC 등): 클립보드에 내역 복사 후 카카오톡 앱 스킴 호출 및 안내
+    copyTextToClipboard(latestCopyText, () => {
+      showToast('산출 내역이 복사되었습니다! 카카오톡 채팅창에 붙여넣기(Ctrl+V) 해주세요.');
+      try {
+        const kakaoLink = document.createElement('a');
+        kakaoLink.href = 'kakaotalk://';
+        kakaoLink.style.display = 'none';
+        document.body.appendChild(kakaoLink);
+        kakaoLink.click();
+        document.body.removeChild(kakaoLink);
+      } catch (e) {}
+    });
   }
 
   function resizeCanvas() {
@@ -608,8 +880,10 @@
 
   function onHeightGaugeChange(stepVal) {
     const numStep = Number(stepVal);
-    selectedHeightVal = numStep * 100;
-    document.getElementById('heightDisplayText').innerText = `${selectedHeightVal} mm`;
+    const heightVal = numStep * 100;
+    tierHeights[currentTier] = heightVal;
+    saveTierHeights();
+    document.getElementById('heightDisplayText').innerText = `${heightVal} mm`;
     render();
   }
 
@@ -640,25 +914,27 @@
   function setCanvasSize(widthMm, heightMm, btnEl) {
     if (stageWidthMm === widthMm && stageHeightMm === heightMm) return;
 
+    const applySize = () => {
+      stageWidthMm = widthMm;
+      stageHeightMm = heightMm;
+      COLS = Math.ceil(stageWidthMm / MODULE_MM);
+      ROWS = Math.ceil(stageHeightMm / MODULE_MM);
+
+      grid = Array.from({ length: COLS }, () => Array(ROWS).fill(null));
+      historyStack = [];
+
+      document.querySelectorAll('#areaGrid .area-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      render();
+    };
+
     let hasData = grid.some(row => row.some(cell => cell !== null));
     if (hasData) {
-      if (!confirm('작업 영역 크기를 변경하면 기존에 배치된 상판이 초기화됩니다. 변경하시겠습니까?')) {
-        return;
-      }
+      showConfirmModal('작업 영역 크기를 변경하면 기존에 배치된 상판이 초기화됩니다. 변경하시겠습니까?', applySize);
+    } else {
+      applySize();
     }
-
-    stageWidthMm = widthMm;
-    stageHeightMm = heightMm;
-    COLS = Math.ceil(stageWidthMm / MODULE_MM);
-    ROWS = Math.ceil(stageHeightMm / MODULE_MM);
-
-    grid = Array.from({ length: COLS }, () => Array(ROWS).fill(null));
-    historyStack = [];
-
-    document.querySelectorAll('#areaGrid .area-btn').forEach(btn => btn.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-
-    render();
   }
 
   function saveState() {
@@ -677,8 +953,14 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') isSpacePressed = true;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') { e.preventDefault(); clearAll(); return; }
+
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === '1') { e.preventDefault(); setTierMode(1); return; }
+      if (e.key === '2') { e.preventDefault(); setTierMode(2); return; }
+      if (e.key === '3') { e.preventDefault(); setTierMode(3); return; }
+      if (e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+      if (e.key.toLowerCase() === 'e') { e.preventDefault(); clearAll(); return; }
+    }
 
     const key = e.key.toLowerCase();
     if (key === 't') {
@@ -893,12 +1175,12 @@
       if (wCols >= hRows) {
         const r = minR;
         for (let c = minC; c <= maxC; c++) {
-          grid[c][r] = { dir: 'STAIR', colorKey: 'stair' };
+          grid[c][r] = { dir: 'STAIR', colorKey: 'stair', tier: currentTier };
         }
       } else {
         const c = minC;
         for (let r = minR; r <= maxR; r++) {
-          grid[c][r] = { dir: 'STAIR', colorKey: 'stair' };
+          grid[c][r] = { dir: 'STAIR', colorKey: 'stair', tier: currentTier };
         }
       }
       return;
@@ -914,17 +1196,17 @@
           const remR = maxR - r + 1;
 
           if (remC >= 2) {
-            grid[c][r] = { dir: 'H', colorKey: currentColor };
-            grid[c + 1][r] = { dir: 'H', colorKey: currentColor };
+            grid[c][r] = { dir: 'H', colorKey: currentColor, tier: currentTier };
+            grid[c + 1][r] = { dir: 'H', colorKey: currentColor, tier: currentTier };
             r += 1;
           }
           else if (remR >= 2) {
-            grid[c][r] = { dir: 'V', colorKey: currentColor };
-            grid[c][r + 1] = { dir: 'V', colorKey: currentColor };
+            grid[c][r] = { dir: 'V', colorKey: currentColor, tier: currentTier };
+            grid[c][r + 1] = { dir: 'V', colorKey: currentColor, tier: currentTier };
             r += 2;
           }
           else {
-            grid[c][r] = { dir: 'HALF', colorKey: currentColor };
+            grid[c][r] = { dir: 'HALF', colorKey: currentColor, tier: currentTier };
             r += 1;
           }
         }
@@ -945,17 +1227,17 @@
           const remC = maxC - c + 1;
 
           if (remR >= 2) {
-            grid[c][r] = { dir: 'V', colorKey: currentColor };
-            grid[c][r + 1] = { dir: 'V', colorKey: currentColor };
+            grid[c][r] = { dir: 'V', colorKey: currentColor, tier: currentTier };
+            grid[c][r + 1] = { dir: 'V', colorKey: currentColor, tier: currentTier };
             c += 1;
           }
           else if (remC >= 2) {
-            grid[c][r] = { dir: 'H', colorKey: currentColor };
-            grid[c + 1][r] = { dir: 'H', colorKey: currentColor };
+            grid[c][r] = { dir: 'H', colorKey: currentColor, tier: currentTier };
+            grid[c + 1][r] = { dir: 'H', colorKey: currentColor, tier: currentTier };
             c += 2;
           }
           else {
-            grid[c][r] = { dir: 'HALF', colorKey: currentColor };
+            grid[c][r] = { dir: 'HALF', colorKey: currentColor, tier: currentTier };
             c += 1;
           }
         }
@@ -970,14 +1252,14 @@
   }
 
   function clearAll() {
-    if (confirm('전체 선택을 해제하시겠습니까?')) {
+    showConfirmModal('전체 선택을 해제하시겠습니까?', () => {
       saveState();
       grid = Array.from({ length: COLS }, () => Array(ROWS).fill(null));
       render();
-    }
+    });
   }
 
-  function findConnectedRegions() {
+  function findConnectedRegionsByTier() {
     let visited = Array.from({ length: COLS }, () => Array(ROWS).fill(false));
     let regions = [];
 
@@ -985,6 +1267,7 @@
       for (let r = 0; r < ROWS; r++) {
         if (grid[c][r] !== null && !visited[c][r]) {
           const isStairRegion = (grid[c][r].dir === 'STAIR');
+          const regionTier = grid[c][r].tier || 1;
           let minC = c, maxC = c, minR = r, maxR = r;
           let queue = [{ c, r }];
           visited[c][r] = true;
@@ -1005,9 +1288,11 @@
 
             neighbors.forEach(n => {
               if (n.c >= 0 && n.c < COLS && n.r >= 0 && n.r < ROWS) {
-                if (grid[n.c][n.r] !== null && !visited[n.c][n.r]) {
-                  const neighborIsStair = (grid[n.c][n.r].dir === 'STAIR');
-                  if (isStairRegion === neighborIsStair) {
+                const nCell = grid[n.c][n.r];
+                if (nCell !== null && !visited[n.c][n.r]) {
+                  const neighborIsStair = (nCell.dir === 'STAIR');
+                  const neighborTier = nCell.tier || 1;
+                  if (isStairRegion === neighborIsStair && regionTier === neighborTier) {
                     visited[n.c][n.r] = true;
                     queue.push(n);
                   }
@@ -1017,20 +1302,21 @@
           }
 
           if (isStairRegion) {
-            regions.push({ minC, maxC, minR, maxR, type: 'stair' });
+            regions.push({ minC, maxC, minR, maxR, type: 'stair', tier: regionTier });
           } else {
             let hCount = 0;
             let vCount = 0;
             for (let col = minC; col <= maxC; col++) {
               for (let row = minR; row <= maxR; row++) {
-                if (grid[col][row] !== null && grid[col][row].dir !== 'STAIR') {
-                  if (grid[col][row].dir === 'H') hCount++;
-                  else if (grid[col][row].dir === 'V') vCount++;
+                const cell = grid[col][row];
+                if (cell !== null && cell.dir !== 'STAIR' && (cell.tier || 1) === regionTier) {
+                  if (cell.dir === 'H') hCount++;
+                  else if (cell.dir === 'V') vCount++;
                 }
               }
             }
             let type = (vCount > hCount) ? 'vertical' : 'horizontal';
-            regions.push({ minC, maxC, minR, maxR, type });
+            regions.push({ minC, maxC, minR, maxR, type, tier: regionTier });
           }
         }
       }
@@ -1039,13 +1325,13 @@
   }
 
   function applyAutoPattern() {
-    const regions = findConnectedRegions();
+    const regions = findConnectedRegionsByTier();
     if (regions.length === 0) return;
 
     let modified = false;
 
     regions.forEach(reg => {
-      const { minC, maxC, minR, maxR, type } = reg;
+      const { minC, maxC, minR, maxR, type, tier } = reg;
       if (type === 'stair') return; 
 
       const totalCols = (maxC - minC + 1);
@@ -1078,11 +1364,11 @@
             if (isRowEven && isLastRowBlock && isOddColBlock) colorToApply = 'green';
             if (isColEven && isRowEven && isLastColBlock && isLastRowBlock) colorToApply = 'red';
 
-            if (c1 <= maxC && grid[c1][r] !== null && grid[c1][r].dir !== 'STAIR') {
-              grid[c1][r] = { dir: grid[c1][r].dir, colorKey: colorToApply };
+            if (c1 <= maxC && grid[c1][r] !== null && grid[c1][r].dir !== 'STAIR' && (grid[c1][r].tier || 1) === tier) {
+              grid[c1][r] = { dir: grid[c1][r].dir, colorKey: colorToApply, tier };
             }
-            if (c2 <= maxC && grid[c2][r] !== null && grid[c2][r].dir !== 'STAIR') {
-              grid[c2][r] = { dir: grid[c2][r].dir, colorKey: colorToApply };
+            if (c2 <= maxC && grid[c2][r] !== null && grid[c2][r].dir !== 'STAIR' && (grid[c2][r].tier || 1) === tier) {
+              grid[c2][r] = { dir: grid[c2][r].dir, colorKey: colorToApply, tier };
             }
           }
         }
@@ -1113,11 +1399,11 @@
             if (isColEven && isLastColBlock && isOddRowBlock) colorToApply = 'green';
             if (isColEven && isRowEven && isLastColBlock && isLastRowBlock) colorToApply = 'red';
 
-            if (r1 <= maxR && grid[c][r1] !== null && grid[c][r1].dir !== 'STAIR') {
-              grid[c][r1] = { dir: grid[c][r1].dir, colorKey: colorToApply };
+            if (r1 <= maxR && grid[c][r1] !== null && grid[c][r1].dir !== 'STAIR' && (grid[c][r1].tier || 1) === tier) {
+              grid[c][r1] = { dir: grid[c][r1].dir, colorKey: colorToApply, tier };
             }
-            if (r2 <= maxR && grid[c][r2] !== null && grid[c][r2].dir !== 'STAIR') {
-              grid[c][r2] = { dir: grid[c][r2].dir, colorKey: colorToApply };
+            if (r2 <= maxR && grid[c][r2] !== null && grid[c][r2].dir !== 'STAIR' && (grid[c][r2].tier || 1) === tier) {
+              grid[c][r2] = { dir: grid[c][r2].dir, colorKey: colorToApply, tier };
             }
           }
         }
@@ -1177,46 +1463,44 @@
     let fullBoardCount = 0;
     let halfBoardCount = 0;
 
-    let colorCounts = { orange: 0, blue: 0, yellow: 0, green: 0, red: 0, stair: 0 };
-
     for (let c = 0; c < COLS; c++) {
       for (let r = 0; r < ROWS; r++) {
         const cell = grid[c][r];
         if (cell && !processed[c][r]) {
           const colorKey = cell.colorKey;
+          const tier = cell.tier || 1;
 
           if (cell.dir === 'STAIR') {
             drawStairCell(c, r, cellPx);
             processed[c][r] = true;
-            colorCounts.stair = (colorCounts.stair || 0) + 1;
-            stairUnits.push({ c, r });
+            stairUnits.push({ c, r, tier });
           }
-          else if (cell.dir === 'H' && c + 1 < COLS) {
+          else if (cell.dir === 'H' && c + 1 < COLS && grid[c + 1][r] && grid[c + 1][r].dir === 'H' && (grid[c + 1][r].tier || 1) === tier) {
             drawBoard(c, r, 2, 1, colorKey, cellPx);
             processed[c][r] = true;
             processed[c + 1][r] = true;
             fullBoardCount++;
-            colorCounts[colorKey] = (colorCounts[colorKey] || 0) + 1;
-            boards.push({ type: 'full-h', c, r, spanC: 2, spanR: 1 });
+            boards.push({ type: 'full-h', c, r, spanC: 2, spanR: 1, tier });
           } 
-          else if (cell.dir === 'V' && r + 1 < ROWS) {
+          else if (cell.dir === 'V' && r + 1 < ROWS && grid[c][r + 1] && grid[c][r + 1].dir === 'V' && (grid[c][r + 1].tier || 1) === tier) {
             drawBoard(c, r, 1, 2, colorKey, cellPx);
             processed[c][r] = true;
             processed[c][r + 1] = true;
             fullBoardCount++;
-            colorCounts[colorKey] = (colorCounts[colorKey] || 0) + 1;
-            boards.push({ type: 'full-v', c, r, spanC: 1, spanR: 2 });
+            boards.push({ type: 'full-v', c, r, spanC: 1, spanR: 2, tier });
           } 
           else {
             drawBoard(c, r, 1, 1, colorKey || 'red', cellPx);
             processed[c][r] = true;
             halfBoardCount++;
-            colorCounts[colorKey || 'red'] = (colorCounts[colorKey || 'red'] || 0) + 1;
-            boards.push({ type: 'half', c, r, spanC: 1, spanR: 1 });
+            boards.push({ type: 'half', c, r, spanC: 1, spanR: 1, tier });
           }
         }
       }
     }
+
+    // 바깥 쪽 테두리 라인 그리기 (상판 + 계단 동일 적용, 겹치는 경계선은 하위 단수 우선)
+    drawTierOuterBoundaries(cellPx);
 
     // 드래그 중 선택 영역 박스 및 실시간 가로/세로 길이(mm) 표시
     if (isPointerDown && currentDragBox) {
@@ -1239,9 +1523,10 @@
       const h = rowsCount * cellPx;
 
       const isErasing = (isRightClick || currentColor === 'erase');
-      ctx.fillStyle = isErasing ? 'rgba(220, 53, 69, 0.3)' : 'rgba(40, 167, 69, 0.3)';
+      const activeTierStroke = tierOuterBorderColors[currentTier] || '#28a745';
+      ctx.fillStyle = isErasing ? 'rgba(220, 53, 69, 0.3)' : 'rgba(40, 167, 69, 0.25)';
       ctx.fillRect(x, y, w, h);
-      ctx.strokeStyle = isErasing ? '#dc3545' : '#28a745';
+      ctx.strokeStyle = isErasing ? '#dc3545' : activeTierStroke;
       ctx.lineWidth = 3 / scale;
       ctx.strokeRect(x, y, w, h);
 
@@ -1281,7 +1566,7 @@
     ctx.lineWidth = 2 / scale;
     ctx.strokeRect(0, 0, COLS * cellPx, ROWS * cellPx);
 
-    calculateAllMetrics(cellPx, fullBoardCount, halfBoardCount, boards, stairUnits, colorCounts);
+    calculateAllMetrics(cellPx, fullBoardCount, halfBoardCount, boards, stairUnits);
 
     ctx.restore();
   }
@@ -1295,12 +1580,14 @@
     const style = colorStyles[colorKey] || colorStyles.orange;
     ctx.fillStyle = style.fill;
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = style.stroke;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+
+    // 내부 선 색상: 회색
+    ctx.strokeStyle = '#7a7a7a';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x + 0.6, y + 0.6, w - 1.2, h - 1.2);
 
     if (spanCols === 2) {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.strokeStyle = '#8c8c8c';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -1309,7 +1596,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
     } else if (spanRows === 2) {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.strokeStyle = '#8c8c8c';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -1327,9 +1614,11 @@
 
     ctx.fillStyle = style.fill;
     ctx.fillRect(x, y, cellPx, cellPx);
-    ctx.strokeStyle = style.stroke;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, cellPx - 2, cellPx - 2);
+
+    // 내부 선 색상: 회색
+    ctx.strokeStyle = '#7a7a7a';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x + 0.6, y + 0.6, cellPx - 1.2, cellPx - 1.2);
 
     let targetDir = 'up';
     const neighbors = [
@@ -1353,7 +1642,7 @@
     ctx.beginPath();
     const cx = x + cellPx / 2;
     const cy = y + cellPx / 2;
-    const sz = cellPx * 0.33; 
+    const sz = cellPx * 0.33;
 
     if (targetDir === 'up') {
       ctx.moveTo(cx, cy - sz);
@@ -1376,7 +1665,92 @@
     ctx.fill();
   }
 
-  function calculateAllMetrics(cellPx, fullBoardCount, halfBoardCount, boards, stairUnits, colorCounts) {
+  // 단별 바깥 쪽 테두리 라인 렌더링 (서로 다른 단이 맞닿아 겹치는 경계선은 양쪽 단 색상을 반반씩 나란히 표시, 꼭지점 끊김 방지)
+  function drawTierOuterBoundaries(cellPx) {
+    const baseBorderWidth = Math.max(3, 3.6 / scale);
+    const halfBorderWidth = baseBorderWidth * 0.5;
+    const inwardOffset = baseBorderWidth * 0.25;
+
+    [1, 2, 3].forEach(tier => {
+      const strokeColor = tierOuterBorderColors[tier];
+      ctx.strokeStyle = strokeColor;
+      ctx.lineCap = 'square';
+
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          const cell = grid[c][r];
+          if (!cell || (cell.tier || 1) !== tier) continue;
+
+          const x = c * cellPx;
+          const y = r * cellPx;
+
+          const topCell = (r > 0) ? grid[c][r - 1] : null;
+          const bottomCell = (r + 1 < ROWS) ? grid[c][r + 1] : null;
+          const leftCell = (c > 0) ? grid[c - 1][r] : null;
+          const rightCell = (c + 1 < COLS) ? grid[c + 1][r] : null;
+
+          const topTier = topCell ? (topCell.tier || 1) : null;
+          const bottomTier = bottomCell ? (bottomCell.tier || 1) : null;
+          const leftTier = leftCell ? (leftCell.tier || 1) : null;
+          const rightTier = rightCell ? (rightCell.tier || 1) : null;
+
+          const hasTop = topTier !== tier;
+          const hasBottom = bottomTier !== tier;
+          const hasLeft = leftTier !== tier;
+          const hasRight = rightTier !== tier;
+
+          const topShared = hasTop && (topTier !== null);
+          const bottomShared = hasBottom && (bottomTier !== null);
+          const leftShared = hasLeft && (leftTier !== null);
+          const rightShared = hasRight && (rightTier !== null);
+
+          // 인접한 수직/수평 외곽선이 안쪽으로 이동한 만큼 꼭지점 좌표를 일치시켜 끊김 방지
+          const xStart = leftShared ? (x + inwardOffset) : x;
+          const xEnd = rightShared ? (x + cellPx - inwardOffset) : (x + cellPx);
+          const yStart = topShared ? (y + inwardOffset) : y;
+          const yEnd = bottomShared ? (y + cellPx - inwardOffset) : (y + cellPx);
+
+          // 위쪽 테두리
+          if (hasTop) {
+            ctx.lineWidth = topShared ? halfBorderWidth : baseBorderWidth;
+            ctx.beginPath();
+            ctx.moveTo(xStart, yStart);
+            ctx.lineTo(xEnd, yStart);
+            ctx.stroke();
+          }
+
+          // 아래쪽 테두리
+          if (hasBottom) {
+            ctx.lineWidth = bottomShared ? halfBorderWidth : baseBorderWidth;
+            ctx.beginPath();
+            ctx.moveTo(xStart, yEnd);
+            ctx.lineTo(xEnd, yEnd);
+            ctx.stroke();
+          }
+
+          // 왼쪽 테두리
+          if (hasLeft) {
+            ctx.lineWidth = leftShared ? halfBorderWidth : baseBorderWidth;
+            ctx.beginPath();
+            ctx.moveTo(xStart, yStart);
+            ctx.lineTo(xStart, yEnd);
+            ctx.stroke();
+          }
+
+          // 오른쪽 테두리
+          if (hasRight) {
+            ctx.lineWidth = rightShared ? halfBorderWidth : baseBorderWidth;
+            ctx.beginPath();
+            ctx.moveTo(xEnd, yStart);
+            ctx.lineTo(xEnd, yEnd);
+            ctx.stroke();
+          }
+        }
+      }
+    });
+  }
+
+  function calculateAllMetrics(cellPx, fullBoardCount, halfBoardCount, boards, stairUnits) {
     let count = 0;
     let minC = COLS, maxC = -1, minR = ROWS, maxR = -1;
 
@@ -1400,17 +1774,12 @@
       document.getElementById('areaText').innerText = 0;
       document.getElementById('fullBoardCount').innerText = 0;
       document.getElementById('halfBoardCount').innerText = 0;
-      document.getElementById('boardCount').innerText = `0 장`;
-      document.getElementById('hFrameText').innerText = `0 개`;
-      document.getElementById('xBarText').innerText = `0 개`;
-      document.getElementById('xBarWarning').innerText = '';
-      document.getElementById('totalPinText').innerText = `0 개`;
-      document.getElementById('pinExtraNote').innerText = '';
-      document.getElementById('pin1Text').innerText = 0;
-      document.getElementById('pin2Text').innerText = 0;
-      document.getElementById('pin3Text').innerText = 0;
-      document.getElementById('pin4Text').innerText = 0;
-      document.getElementById('stairDetail').innerHTML = '0 개';
+      document.getElementById('totalBoardHeaderSum').innerText = `0 장`;
+      document.getElementById('boardCount').innerHTML = ``;
+      document.getElementById('tierHeightsSummary').style.display = 'none';
+      document.getElementById('tierHeightsSummary').innerText = '';
+      document.getElementById('combinedMaterialsContainer').innerHTML = `<p style="color:#666; font-size:12px; margin:4px 0;">배치된 단이 없습니다.</p>`;
+      latestCopyText = '[무대 상판 및 부자재 산출 내역]\n• 배치된 단이 없습니다.';
 
       if (autoBtn) autoBtn.disabled = true;
       return;
@@ -1421,7 +1790,7 @@
     const totalAreaM2 = (count * MODULE_MM * MODULE_MM) / 1000000;
 
     if (autoBtn) {
-      const regions = findConnectedRegions();
+      const regions = findConnectedRegionsByTier();
       const hasValidRegion = regions.some(r => r.type !== 'stair');
       autoBtn.disabled = !hasValidRegion;
     }
@@ -1434,165 +1803,389 @@
     document.getElementById('fullBoardCount').innerText = fullBoardCount;
     document.getElementById('halfBoardCount').innerText = halfBoardCount;
 
-    if (halfBoardCount > 0) {
-      const extraTotal = fullBoardCount + Math.ceil(halfBoardCount / 2);
-      document.getElementById('boardCount').innerText = `${extraTotal} 장 (온장 ${fullBoardCount}장 + 반절 ${halfBoardCount}개)`;
-    } else {
-      document.getElementById('boardCount').innerText = `${fullBoardCount} 장`;
-    }
-
-    calculateHardware(minC, maxC, minR, maxR, boards, stairUnits, colorCounts, halfBoardCount);
+    calculateCombinedHardware(boards, stairUnits);
   }
 
-  function calculateHardware(minC, maxC, minR, maxR, boards, stairUnits, colorCounts, halfBoardCount) {
-    const orange = colorCounts.orange || 0;
-    const yellow = colorCounts.yellow || 0;
-    const green = colorCounts.green || 0;
-    const red = colorCounts.red || 0;
+  function getHFrameLabel(heightVal) {
+    if (heightVal === 600 || heightVal === 700) return "480h";
+    if (heightVal === 800) return "680h";
+    if (heightVal === 900) return "800h";
+    if (heightVal === 1000 || heightVal === 1100) return "870h";
+    if (heightVal === 1200 || heightVal === 1300 || heightVal === 1400) return "1100h";
+    if (heightVal === 1500 || heightVal === 1600 || heightVal === 1700) return "1390h";
+    return "1700h";
+  }
 
-    const rawHFrameCount = (orange * 2) + yellow + (green * 2) + red;
-    const rawXBarCount = (orange * 2) + (yellow * 2) + green + red;
+  function getXBarLabel(heightVal) {
+    if (heightVal >= 900 && heightVal <= 1700) return "middle";
+    if (heightVal >= 1800) return "long";
+    return "short";
+  }
 
-    let hFrameTextStr = '0 개';
-    let xBarTextStr = '0 개';
+  function calculateCombinedHardware(allBoards, allStairUnits) {
+    const activeTiers = [];
+    const tierStatsMap = {};
 
-    // 높이 600 이상일 때만 H프레임 및 X바 규격·수량 산출
-    if (selectedHeightVal >= 600) {
-      if (rawHFrameCount > 0) {
-        let hLabel = "480h";
-        if (selectedHeightVal === 600 || selectedHeightVal === 700) {
-          hLabel = "480h";
-        } else if (selectedHeightVal === 800) {
-          hLabel = "680h";
-        } else if (selectedHeightVal === 900) {
-          hLabel = "800h";
-        } else if (selectedHeightVal === 1000 || selectedHeightVal === 1100) {
-          hLabel = "870h";
-        } else if (selectedHeightVal === 1200 || selectedHeightVal === 1300 || selectedHeightVal === 1400) {
-          hLabel = "1100h";
-        } else if (selectedHeightVal === 1500 || selectedHeightVal === 1600 || selectedHeightVal === 1700) {
-          hLabel = "1390h";
-        } else if (selectedHeightVal >= 1800) {
-          hLabel = "1700h";
+    [1, 2, 3].forEach(tier => {
+      let tierCellCount = 0;
+      let tMinC = COLS, tMaxC = -1, tMinR = ROWS, tMaxR = -1;
+
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          const cell = grid[c][r];
+          if (cell && (cell.tier || 1) === tier) {
+            tierCellCount++;
+            if (c < tMinC) tMinC = c;
+            if (c > tMaxC) tMaxC = c;
+            if (r < tMinR) tMinR = r;
+            if (r > tMaxR) tMaxR = r;
+          }
         }
-        hFrameTextStr = `${rawHFrameCount} 개 (${hLabel})`;
       }
 
-      if (rawXBarCount > 0) {
-        let xLabel = "short";
-        if (selectedHeightVal >= 900 && selectedHeightVal <= 1700) {
-          xLabel = "middle";
-        } else if (selectedHeightVal >= 1800) {
-          xLabel = "long";
-        }
-        xBarTextStr = `${rawXBarCount} 개 (${xLabel})`;
-      }
-    }
+      if (tierCellCount === 0) return;
 
-    document.getElementById('hFrameText').innerText = hFrameTextStr;
-    document.getElementById('xBarText').innerText = xBarTextStr;
+      activeTiers.push(tier);
+      const heightVal = tierHeights[tier] || 1000;
+      const tierBoards = allBoards.filter(b => (b.tier || 1) === tier);
+      const tierStairs = allStairUnits.filter(s => (s.tier || 1) === tier);
 
-    // 계단 부자재 산출
-    if (stairUnits.length > 0) {
-      let stairRegions = findConnectedStairRegions(stairUnits);
-      let tiers = Math.max(0, Math.ceil(selectedHeightVal / 200) - 1);
-      let specCounts = {};
-
-      stairRegions.forEach(sr => {
-        let widthCells = Math.max(sr.maxC - sr.minC + 1, sr.maxR - sr.minR + 1);
-        let widthMm = widthCells * MODULE_MM;
-        let key = `${widthMm.toLocaleString()}폭 ${tiers}단 계단`;
-        specCounts[key] = (specCounts[key] || 0) + 1;
+      let fullCount = 0;
+      let halfCount = 0;
+      tierBoards.forEach(b => {
+        if (b.type === 'full-h' || b.type === 'full-v') fullCount++;
+        else halfCount++;
       });
+      const totalTierBoards = fullCount + Math.ceil(halfCount / 2);
 
-      let lines = [];
-      for (let spec in specCounts) {
-        lines.push(`- ${spec} ×${specCounts[spec]}`);
-      }
-      document.getElementById('stairDetail').innerHTML = lines.join('<br>');
-    } else {
-      document.getElementById('stairDetail').innerHTML = '0 개';
-    }
-
-    // 910*910 반절 타일이 생성되었을 때 경고 문구 표시
-    const warningEl = document.getElementById('xBarWarning');
-    if (halfBoardCount > 0 && selectedHeightVal >= 600) {
-      warningEl.innerText = '⚠️ 910 X바 확인';
-    } else {
-      warningEl.innerText = '';
-    }
-
-    let pin1 = 0, pin2 = 0, pin3 = 0, pin4 = 0;
-
-    for (let c = minC; c <= maxC + 1; c++) {
-      for (let r = minR; r <= maxR + 1; r++) {
-        let touchingBoards = [];
-
-        boards.forEach(b => {
-          const corners = [
-            { c: b.c, r: b.r },
-            { c: b.c + b.spanC, r: b.r },
-            { c: b.c, r: b.r + b.spanR },
-            { c: b.c + b.spanC, r: b.r + b.spanR }
-          ];
-
-          const isCorner = corners.some(corner => corner.c === c && corner.r === r);
-          if (isCorner) touchingBoards.push(b);
-        });
-
-        const topLeft     = (c > minC && r > minR) ? (grid[c - 1][r - 1] !== null && grid[c - 1][r - 1].dir !== 'STAIR') : false;
-        const topRight    = (c <= maxC && r > minR) ? (grid[c][r - 1] !== null && grid[c][r - 1].dir !== 'STAIR') : false;
-        const bottomLeft  = (c > minC && r <= maxR) ? (grid[c - 1][r] !== null && grid[c - 1][r].dir !== 'STAIR') : false;
-        const bottomRight = (c <= maxC && r <= maxR) ? (grid[c][r] !== null && grid[c][r].dir !== 'STAIR') : false;
-
-        const neighborCount = (topLeft ? 1 : 0) + (topRight ? 1 : 0) + (bottomLeft ? 1 : 0) + (bottomRight ? 1 : 0);
-
-        if (neighborCount === 0) continue;
-
-        const boardCount = touchingBoards.length;
-
-        if (neighborCount === 1) {
-          pin1++;
-        } else if (neighborCount === 2) {
-          if ((topLeft && bottomRight) || (topRight && bottomLeft)) {
-            pin3++;
-          } else {
-            const isCorner = ((topLeft && topRight) || (bottomLeft && bottomRight)) && 
-                             ((topLeft && bottomLeft) || (topRight && bottomRight));
-            if (isCorner) pin3++;
-            else {
-              if (boardCount >= 2) pin2++;
+      // 색상별 타일 집계
+      const tierColorCounts = { orange: 0, blue: 0, yellow: 0, green: 0, red: 0, stair: 0 };
+      const visitedForColor = Array.from({ length: COLS }, () => Array(ROWS).fill(false));
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          const cell = grid[c][r];
+          if (cell && (cell.tier || 1) === tier && !visitedForColor[c][r]) {
+            const ck = cell.colorKey || 'orange';
+            if (cell.dir === 'STAIR') {
+              visitedForColor[c][r] = true;
+              tierColorCounts.stair++;
+            } else if (cell.dir === 'H' && c + 1 < COLS && grid[c + 1][r] && grid[c + 1][r].dir === 'H' && (grid[c + 1][r].tier || 1) === tier) {
+              visitedForColor[c][r] = true;
+              visitedForColor[c + 1][r] = true;
+              tierColorCounts[ck] = (tierColorCounts[ck] || 0) + 1;
+            } else if (cell.dir === 'V' && r + 1 < ROWS && grid[c][r + 1] && grid[c][r + 1].dir === 'V' && (grid[c][r + 1].tier || 1) === tier) {
+              visitedForColor[c][r] = true;
+              visitedForColor[c][r + 1] = true;
+              tierColorCounts[ck] = (tierColorCounts[ck] || 0) + 1;
+            } else {
+              visitedForColor[c][r] = true;
+              tierColorCounts[ck] = (tierColorCounts[ck] || 0) + 1;
             }
           }
-        } else if (neighborCount === 3) {
-          pin3++;
-        } else if (neighborCount === 4) {
-          if (boardCount >= 2) pin4++;
         }
       }
+
+      const orange = tierColorCounts.orange || 0;
+      const yellow = tierColorCounts.yellow || 0;
+      const green = tierColorCounts.green || 0;
+      const red = tierColorCounts.red || 0;
+
+      const rawHFrameCount = (orange * 2) + yellow + (green * 2) + red;
+      const rawXBarCount = (orange * 2) + (yellow * 2) + green + red;
+
+      const hCount = (heightVal >= 600 && rawHFrameCount > 0) ? rawHFrameCount : 0;
+      const hSpec = (hCount > 0) ? getHFrameLabel(heightVal) : null;
+
+      const xCount = (heightVal >= 600 && rawXBarCount > 0) ? rawXBarCount : 0;
+      const xSpec = (xCount > 0) ? getXBarLabel(heightVal) : null;
+
+      const hasHalfXBarWarning = (halfCount > 0 && heightVal >= 600);
+
+      // 핀 계산
+      let pin1 = 0, pin2 = 0, pin3 = 0, pin4 = 0;
+      const isTierBoardCell = (c, r) => {
+        if (c < tMinC || c > tMaxC || r < tMinR || r > tMaxR) return false;
+        const cell = grid[c][r];
+        return cell !== null && cell.dir !== 'STAIR' && (cell.tier || 1) === tier;
+      };
+
+      for (let c = tMinC; c <= tMaxC + 1; c++) {
+        for (let r = tMinR; r <= tMaxR + 1; r++) {
+          let touchingBoards = [];
+
+          tierBoards.forEach(b => {
+            const corners = [
+              { c: b.c, r: b.r },
+              { c: b.c + b.spanC, r: b.r },
+              { c: b.c, r: b.r + b.spanR },
+              { c: b.c + b.spanC, r: b.r + b.spanR }
+            ];
+            if (corners.some(corner => corner.c === c && corner.r === r)) {
+              touchingBoards.push(b);
+            }
+          });
+
+          const topLeft     = (c > tMinC && r > tMinR) ? isTierBoardCell(c - 1, r - 1) : false;
+          const topRight    = (c <= tMaxC && r > tMinR) ? isTierBoardCell(c, r - 1) : false;
+          const bottomLeft  = (c > tMinC && r <= tMaxR) ? isTierBoardCell(c - 1, r) : false;
+          const bottomRight = (c <= tMaxC && r <= tMaxR) ? isTierBoardCell(c, r) : false;
+
+          const neighborCount = (topLeft ? 1 : 0) + (topRight ? 1 : 0) + (bottomLeft ? 1 : 0) + (bottomRight ? 1 : 0);
+          if (neighborCount === 0) continue;
+
+          const boardCount = touchingBoards.length;
+
+          if (neighborCount === 1) {
+            pin1++;
+          } else if (neighborCount === 2) {
+            if ((topLeft && bottomRight) || (topRight && bottomLeft)) {
+              pin3++;
+            } else {
+              const isCorner = ((topLeft && topRight) || (bottomLeft && bottomRight)) && 
+                               ((topLeft && bottomLeft) || (topRight && bottomRight));
+              if (isCorner) pin3++;
+              else if (boardCount >= 2) pin2++;
+            }
+          } else if (neighborCount === 3) {
+            pin3++;
+          } else if (neighborCount === 4) {
+            if (boardCount >= 2) pin4++;
+          }
+        }
+      }
+
+      const totalPins = pin1 + pin2 + pin3 + pin4;
+
+      let pinHeightNote = '';
+      if (heightVal === 200) pinHeightNote = '100니주';
+      else if (heightVal === 300) pinHeightNote = '200니주';
+      else if (heightVal === 400) pinHeightNote = '300니주';
+      else if (heightVal === 500) pinHeightNote = '400니주';
+      else if ([700, 1100, 1300, 1400, 1600, 1700, 1900, 2000].includes(heightVal)) {
+        pinHeightNote = '자키 및 니주 수량 확인';
+      }
+
+      // 계단 계산
+      const stairSpecCounts = {};
+      if (tierStairs.length > 0) {
+        const stairRegions = findConnectedStairRegions(tierStairs);
+        const stepCount = Math.max(0, Math.ceil(heightVal / 200) - 1);
+        stairRegions.forEach(sr => {
+          const widthCells = Math.max(sr.maxC - sr.minC + 1, sr.maxR - sr.minR + 1);
+          const widthMm = widthCells * MODULE_MM;
+          const key = `${widthMm.toLocaleString()}폭 ${stepCount}단 계단`;
+          stairSpecCounts[key] = (stairSpecCounts[key] || 0) + 1;
+        });
+      }
+
+      tierStatsMap[tier] = {
+        tier,
+        heightVal,
+        fullCount,
+        halfCount,
+        totalTierBoards,
+        hCount,
+        hSpec,
+        xCount,
+        xSpec,
+        hasHalfXBarWarning,
+        pin1,
+        pin2,
+        pin3,
+        pin4,
+        totalPins,
+        pinHeightNote,
+        stairSpecCounts
+      };
+    });
+
+    // 1. 총 필요 상판 수량 (반절 포함 시 온장/반장 수량 표기 + 다음 줄 1, 2, 3단 한 줄 표시에서는 '온'/'반'으로 표기)
+    let grandTotalBoards = 0;
+    let grandFullCount = 0;
+    let grandHalfCount = 0;
+    const tierBoardInlineItems = [];
+
+    activeTiers.forEach(t => {
+      const st = tierStatsMap[t];
+      grandTotalBoards += st.totalTierBoards;
+      grandFullCount += st.fullCount;
+      grandHalfCount += st.halfCount;
+
+      const bText = st.halfCount > 0
+        ? `${t}단 ${st.totalTierBoards}장(온 ${st.fullCount}+반 ${st.halfCount})`
+        : `${t}단 ${st.fullCount}장`;
+      tierBoardInlineItems.push(bText);
+    });
+
+    const headerSumText = grandHalfCount > 0
+      ? `${grandTotalBoards} 장 (온장 ${grandFullCount}장 + 반장 ${grandHalfCount}장)`
+      : `${grandTotalBoards} 장`;
+    const singleLineTierBoards = tierBoardInlineItems.join(' + ');
+
+    document.getElementById('totalBoardHeaderSum').innerText = headerSumText;
+    document.getElementById('boardCount').innerText = singleLineTierBoards;
+
+    // 2. '부자재 산출 내역' 다음 줄: 각 단의 높이 표시 (배치된 단만)
+    const heightsBarEl = document.getElementById('tierHeightsSummary');
+    heightsBarEl.style.display = 'block';
+    heightsBarEl.innerText = activeTiers.map(t => `${t}단: ${tierStatsMap[t].heightVal}mm`).join(' | ');
+
+    // 3. H프레임: 같은 종류(규격)에서 다른 단이 함께 사용된 경우만 단별 표시, 종류별 줄바꿈
+    const hSpecOrder = ["480h", "680h", "800h", "870h", "1100h", "1390h", "1700h"];
+    const hBySpec = {};
+    hSpecOrder.forEach(s => { hBySpec[s] = { total: 0, byTier: {} }; });
+
+    activeTiers.forEach(t => {
+      const st = tierStatsMap[t];
+      if (st.hCount > 0 && st.hSpec) {
+        hBySpec[st.hSpec].total += st.hCount;
+        hBySpec[st.hSpec].byTier[t] = (hBySpec[st.hSpec].byTier[t] || 0) + st.hCount;
+      }
+    });
+
+    const hDisplayLines = [];
+    hSpecOrder.forEach(spec => {
+      if (hBySpec[spec].total > 0) {
+        const tiersWithSpec = activeTiers.filter(t => (hBySpec[spec].byTier[t] || 0) > 0);
+        if (tiersWithSpec.length > 1) {
+          const tierBreakdown = tiersWithSpec
+            .map(t => `${t}단 ${hBySpec[spec].byTier[t]}개`)
+            .join('+');
+          hDisplayLines.push(`- ${spec}: ${hBySpec[spec].total}개 (${tierBreakdown})`);
+        } else {
+          hDisplayLines.push(`- ${spec}: ${hBySpec[spec].total}개`);
+        }
+      }
+    });
+
+    // 4. X바: 같은 종류(규격)에서 다른 단이 함께 사용된 경우만 단별 표시, 종류별 줄바꿈 + X바 옆 910 X바 경고 표시
+    const xSpecOrder = ["short", "middle", "long"];
+    const xBySpec = {};
+    xSpecOrder.forEach(s => { xBySpec[s] = { total: 0, byTier: {} }; });
+
+    activeTiers.forEach(t => {
+      const st = tierStatsMap[t];
+      if (st.xCount > 0 && st.xSpec) {
+        xBySpec[st.xSpec].total += st.xCount;
+        xBySpec[st.xSpec].byTier[t] = (xBySpec[st.xSpec].byTier[t] || 0) + st.xCount;
+      }
+    });
+
+    const xDisplayLines = [];
+    xSpecOrder.forEach(spec => {
+      if (xBySpec[spec].total > 0) {
+        const tiersWithSpec = activeTiers.filter(t => (xBySpec[spec].byTier[t] || 0) > 0);
+        if (tiersWithSpec.length > 1) {
+          const tierBreakdown = tiersWithSpec
+            .map(t => `${t}단 ${xBySpec[spec].byTier[t]}개`)
+            .join('+');
+          xDisplayLines.push(`- ${spec}: ${xBySpec[spec].total}개 (${tierBreakdown})`);
+        } else {
+          xDisplayLines.push(`- ${spec}: ${xBySpec[spec].total}개`);
+        }
+      }
+    });
+
+    const warnTiers = activeTiers.filter(t => tierStatsMap[t].hasHalfXBarWarning);
+    const xBarWarningText = warnTiers.length > 0
+      ? (activeTiers.length > 1
+          ? `⚠️ 910 X바 확인 (${warnTiers.map(t => `${t}단`).join(', ')})`
+          : `⚠️ 910 X바 확인`)
+      : '';
+
+    // 5. 핀 수량: 한 개 단인 경우 단별 표시 미표기, 여러 단인 경우 단별 수량이 0인 단은 미표기
+    const sumPinTotal = activeTiers.reduce((acc, t) => acc + tierStatsMap[t].totalPins, 0);
+    const sumPin1 = activeTiers.reduce((acc, t) => acc + tierStatsMap[t].pin1, 0);
+    const sumPin2 = activeTiers.reduce((acc, t) => acc + tierStatsMap[t].pin2, 0);
+    const sumPin3 = activeTiers.reduce((acc, t) => acc + tierStatsMap[t].pin3, 0);
+    const sumPin4 = activeTiers.reduce((acc, t) => acc + tierStatsMap[t].pin4, 0);
+
+    const formatPinBreakdown = (key) => {
+      if (activeTiers.length <= 1) return '';
+      const nonZeroTiers = activeTiers.filter(t => (tierStatsMap[t][key] || 0) > 0);
+      if (nonZeroTiers.length === 0) return '';
+      return ` (${nonZeroTiers.map(t => `${t}단 ${tierStatsMap[t][key]}개`).join('+')})`;
+    };
+
+    const totalPinDisplay = sumPinTotal > 0
+      ? `${sumPinTotal} 개${formatPinBreakdown('totalPins')}`
+      : '0 개';
+
+    const pin1Display = sumPin1 > 0 ? `${sumPin1}개${formatPinBreakdown('pin1')}` : '0개';
+    const pin2Display = sumPin2 > 0 ? `${sumPin2}개${formatPinBreakdown('pin2')}` : '0개';
+    const pin3Display = sumPin3 > 0 ? `${sumPin3}개${formatPinBreakdown('pin3')}` : '0개';
+    const pin4Display = sumPin4 > 0 ? `${sumPin4}개${formatPinBreakdown('pin4')}` : '0개';
+
+    // 니주 및 자키 경고 문구 (핀 수량 다음 줄에 줄바꿈하여 표시)
+    const pinNotesList = activeTiers
+      .filter(t => tierStatsMap[t].pinHeightNote)
+      .map(t => activeTiers.length > 1 ? `${t}단: ${tierStatsMap[t].pinHeightNote}` : `${tierStatsMap[t].pinHeightNote}`);
+    const pinExtraNoteDisplay = pinNotesList.length > 0 ? `⚠️ ${pinNotesList.join(', ')}` : '';
+
+    // 6. 계단: 같은 종류에서 다른 단이 함께 사용된 경우만 단별 표시
+    const combinedStairSpecs = {};
+    activeTiers.forEach(t => {
+      const sc = tierStatsMap[t].stairSpecCounts;
+      for (let spec in sc) {
+        if (!combinedStairSpecs[spec]) {
+          combinedStairSpecs[spec] = { total: 0, byTier: {} };
+        }
+        combinedStairSpecs[spec].total += sc[spec];
+        combinedStairSpecs[spec].byTier[t] = (combinedStairSpecs[spec].byTier[t] || 0) + sc[spec];
+      }
+    });
+
+    const stairLinesHtml = [];
+    const stairLinesPlain = [];
+    for (let spec in combinedStairSpecs) {
+      const item = combinedStairSpecs[spec];
+      const tiersWithSpec = activeTiers.filter(t => (item.byTier[t] || 0) > 0);
+      const lineStr = tiersWithSpec.length > 1
+        ? `- ${spec} ×${item.total} (${tiersWithSpec.map(t => `${t}단 ${item.byTier[t]}개`).join('+')})`
+        : `- ${spec} ×${item.total}`;
+      stairLinesHtml.push(lineStr);
+      stairLinesPlain.push(`  ${lineStr}`);
     }
 
-    const totalPins = pin1 + pin2 + pin3 + pin4;
+    const containerEl = document.getElementById('combinedMaterialsContainer');
+    containerEl.innerHTML = `
+      <p>• <b>H프레임</b>:${hDisplayLines.length === 0 ? ' <b>0 개</b>' : ''}</p>
+      ${hDisplayLines.length > 0 ? `<div class="pin-detail"><b>${hDisplayLines.join('<br>')}</b></div>` : ''}
+      <p>• <b>X바</b>:${xDisplayLines.length === 0 ? ' <b>0 개</b>' : ''}${xBarWarningText ? `<span class="warning-inline">${xBarWarningText}</span>` : ''}</p>
+      ${xDisplayLines.length > 0 ? `<div class="pin-detail"><b>${xDisplayLines.join('<br>')}</b></div>` : ''}
+      <p>• <b>핀 (총합)</b>: <b>${totalPinDisplay}</b></p>
+      ${pinExtraNoteDisplay ? `<div class="warning-text" style="margin-left:10px;">${pinExtraNoteDisplay}</div>` : ''}
+      <div class="pin-detail">
+        - 1핀: <span style="color:#0056b3;">${pin1Display}</span><br>
+        - 2핀: <span style="color:#0056b3;">${pin2Display}</span><br>
+        - 3핀: <span style="color:#0056b3;">${pin3Display}</span><br>
+        - 4핀: <span style="color:#0056b3;">${pin4Display}</span>
+      </div>
+      <p>• <b>계단</b>:${stairLinesHtml.length === 0 ? ' <b>0 개</b>' : ''}</p>
+      ${stairLinesHtml.length > 0 ? `<div class="pin-detail">${stairLinesHtml.join('<br>')}</div>` : ''}
+    `;
 
-    let extraNote = '';
-    if (selectedHeightVal === 200) {
-      extraNote = ' (100니주)';
-    } else if (selectedHeightVal === 300) {
-      extraNote = ' (200니주)';
-    } else if (selectedHeightVal === 400) {
-      extraNote = ' (300니주)';
-    } else if (selectedHeightVal === 500) {
-      extraNote = ' (400니주)';
-    } else if ([700, 1100, 1300, 1400, 1600, 1700, 1900, 2000].includes(selectedHeightVal)) {
-      extraNote = ' (자키 및 니주 수량 확인)';
-    }
-
-    document.getElementById('totalPinText').innerText = `${totalPins} 개`;
-    document.getElementById('pinExtraNote').innerText = extraNote;
-    document.getElementById('pin1Text').innerText = pin1;
-    document.getElementById('pin2Text').innerText = pin2;
-    document.getElementById('pin3Text').innerText = pin3;
-    document.getElementById('pin4Text').innerText = pin4;
+    // 클립보드 및 카카오톡 공유용 텍스트 갱신
+    const copyLines = [
+      `[무대 상판 및 부자재 산출 내역]`,
+      `• 총 필요 상판 수량: ${headerSumText}`,
+      `  (${singleLineTierBoards})`,
+      ``,
+      `[부자재 산출 내역]`,
+      `• 단별 높이: ${heightsBarEl.innerText}`,
+      hDisplayLines.length > 0 ? `• H프레임:\n${hDisplayLines.map(l => `  ${l}`).join('\n')}` : `• H프레임: 0 개`,
+      xDisplayLines.length > 0
+        ? `• X바:${xBarWarningText ? ' ' + xBarWarningText : ''}\n${xDisplayLines.map(l => `  ${l}`).join('\n')}`
+        : `• X바: 0 개${xBarWarningText ? ' ' + xBarWarningText : ''}`,
+      `• 핀 (총합): ${totalPinDisplay}`,
+      ...(pinExtraNoteDisplay ? [`  ${pinExtraNoteDisplay}`] : []),
+      `  - 1핀: ${pin1Display}`,
+      `  - 2핀: ${pin2Display}`,
+      `  - 3핀: ${pin3Display}`,
+      `  - 4핀: ${pin4Display}`,
+      stairLinesPlain.length > 0 ? `• 계단:\n${stairLinesPlain.join('\n')}` : `• 계단: 0 개`
+    ];
+    latestCopyText = copyLines.join('\n');
   }
 
   function findConnectedStairRegions(stairUnits) {
@@ -1621,7 +2214,8 @@
 
           neighbors.forEach(n => {
             if (n.c >= 0 && n.c < COLS && n.r >= 0 && n.r < ROWS) {
-              if (grid[n.c][n.r] !== null && grid[n.c][n.r].dir === 'STAIR' && !visited[n.c][n.r]) {
+              const nCell = grid[n.c][n.r];
+              if (nCell !== null && nCell.dir === 'STAIR' && (nCell.tier || 1) === (u.tier || 1) && !visited[n.c][n.r]) {
                 visited[n.c][n.r] = true;
                 queue.push(n);
               }
@@ -1694,9 +2288,8 @@
       if (currentSeg) segments.push({ type: 'V', ...currentSeg });
     }
 
-    ctx.strokeStyle = '#28a745';
-    ctx.fillStyle = '#28a745';
-    ctx.lineWidth = 2 / scale;
+    // 수치 표시 색상: 형광녹색(밝은연두색), 거리는 기존의 2배(24 / scale), 기본 녹색 테두리 라인 제거
+    ctx.fillStyle = '#76ff03';
     ctx.font = `bold ${Math.max(11, Math.round(13 / scale))}px 'Noto Sans KR', sans-serif`;
 
     segments.forEach(seg => {
@@ -1705,28 +2298,32 @@
         const x2 = seg.endC * cellPx;
         const y = seg.r * cellPx;
         const lengthMm = (seg.endC - seg.startC) * MODULE_MM;
-        const offset = (seg.side === 'top') ? -12 / scale : 12 / scale;
+        const offset = (seg.side === 'top') ? -24 / scale : 24 / scale;
 
-        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-        ctx.textAlign = 'center'; ctx.textBaseline = (seg.side === 'top') ? 'bottom' : 'top';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = (seg.side === 'top') ? 'bottom' : 'top';
         ctx.fillText(`${lengthMm.toLocaleString()}mm`, (x1 + x2) / 2, y + offset);
       } else {
         const y1 = seg.startR * cellPx;
         const y2 = seg.endR * cellPx;
         const x = seg.c * cellPx;
         const lengthMm = (seg.endR - seg.startR) * MODULE_MM;
-        const offset = (seg.side === 'left') ? -12 / scale : 12 / scale;
+        const offset = (seg.side === 'left') ? -24 / scale : 24 / scale;
 
-        ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
-        ctx.save(); ctx.translate(x + offset, (y1 + y2) / 2); ctx.rotate(-Math.PI / 2);
-        ctx.textAlign = 'center'; ctx.textBaseline = (seg.side === 'left') ? 'bottom' : 'top';
-        ctx.fillText(`${lengthMm.toLocaleString()}mm`, 0, 0); ctx.restore();
+        ctx.save();
+        ctx.translate(x + offset, (y1 + y2) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = (seg.side === 'left') ? 'bottom' : 'top';
+        ctx.fillText(`${lengthMm.toLocaleString()}mm`, 0, 0);
+        ctx.restore();
       }
     });
 
     return { totalPerimeterMm: totalEdges * MODULE_MM, segments };
   }
 
+  syncHeightUIForCurrentTier();
   resizeCanvas();
 </script>
 </body>
