@@ -3343,7 +3343,7 @@
         const regionH = (maxR - minR + 1) * MODULE_MM * planScale;
 
         const fontSize = Math.min(18, Math.max(12, Math.round(Math.min(regionW, regionH) * 0.16)));
-        const label = `${hVal.toLocaleString()}mm`;
+        const label = `H = ${hVal.toLocaleString()}mm`;
 
         ctx.save();
         ctx.font = `900 ${fontSize}px "Noto Sans KR", sans-serif`;
@@ -3427,6 +3427,37 @@
         ctx.stroke();
         ctx.restore();
       }
+
+      // 각 상판 중앙에 상판 크기(1820×910 / 910×1820 / 910×910)를 회색으로 표시
+      const sizeLabel = (b.type === 'full-h')
+        ? '1820×910'
+        : (b.type === 'full-v')
+          ? '910×1820'
+          : '910×910';
+
+      ctx.save();
+      if (b.type === 'full-v') {
+        const sizeFont = Math.min(11, Math.max(6, Math.round(bw * 0.24)));
+        if (sizeFont >= 6 && bh >= 24) {
+          ctx.translate(bx + bw / 2, by + bh / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = '#64748b';
+          ctx.font = `bold ${sizeFont}px "Noto Sans KR", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sizeLabel, 0, 0);
+        }
+      } else {
+        const sizeFont = Math.min(11, Math.max(6, Math.round(bh * 0.24)));
+        if (sizeFont >= 6 && bw >= 24) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = `bold ${sizeFont}px "Noto Sans KR", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sizeLabel, bx + bw / 2, by + bh / 2);
+        }
+      }
+      ctx.restore();
     });
 
     // 2) 단별 외곽선 강조
@@ -3935,7 +3966,7 @@
     bctx.lineTo(W - margin, margin + headerH);
     bctx.stroke();
 
-    // 좌측 제목: "{제목(진한 갈색)} 무대 설치 시공 도면"
+    // 좌측 제목: "{제목(진한 갈색)} 무대 시공 도면"
     const titleStartX = margin + 22;
     const titleCenterY = margin + headerH / 2;
     bctx.textAlign = 'left';
@@ -3949,11 +3980,11 @@
 
       bctx.fillStyle = '#0f172a';
       bctx.font = '900 26px "Noto Sans KR", sans-serif';
-      bctx.fillText(' 무대 설치 시공 도면', titleStartX + customW + 6, titleCenterY);
+      bctx.fillText(' 무대 시공 도면', titleStartX + customW + 6, titleCenterY);
     } else {
       bctx.fillStyle = '#0f172a';
       bctx.font = '900 28px "Noto Sans KR", sans-serif';
-      bctx.fillText('무대 설치 시공 도면', titleStartX, titleCenterY);
+      bctx.fillText('무대 시공 도면', titleStartX, titleCenterY);
     }
 
     // 우측 상단: 작성일 표시
@@ -4130,7 +4161,7 @@
     if (!bpCanvas) return;
 
     const rawTitleInput = (document.getElementById('blueprintTitleInput')?.value || '').trim();
-    const docTitle = rawTitleInput ? `${rawTitleInput} 무대 설치 시공 도면` : '무대 설치 시공 도면';
+    const docTitle = rawTitleInput ? `${rawTitleInput} 무대 시공 도면` : '무대 시공 도면';
 
     try {
       if (navigator.share && navigator.canShare) {
@@ -4198,7 +4229,7 @@
       pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight);
 
       const rawTitleInput = (document.getElementById('blueprintTitleInput')?.value || '').trim();
-      const baseName = rawTitleInput ? `${rawTitleInput}_무대설치시공도면` : '무대설치시공도면';
+      const baseName = rawTitleInput ? `${rawTitleInput}_무대시공도면` : '무대시공도면';
       const now = new Date();
       const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
       pdf.save(`${baseName}_${ymd}.pdf`);
